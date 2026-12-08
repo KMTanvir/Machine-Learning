@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 27: Machine Learning Pipeline | AST402</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea'] }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{--base:18px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:var(--base);background:#f0f4f8;color:#1e293b}
+#wrap{max-width:1100px;margin:0 auto;padding:.6rem 1rem 2rem}
+header{background:#1e3a5f;color:#fff;padding:.7rem 1.2rem;border-radius:10px;margin-bottom:.7rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem}
+header h1{font-size:calc(var(--base)*1.05);font-weight:700}
+header .meta{font-size:calc(var(--base)*.78);opacity:.82}
+.zoom-bar{display:flex;gap:.35rem;align-items:center}
+.zoom-bar button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:.18rem .55rem;font-size:calc(var(--base)*.82);cursor:pointer}
+.zoom-bar button:hover{background:rgba(255,255,255,.32)}
+#slides{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.09);padding:1.2rem 1.5rem;max-width:980px;margin:0 auto}
+.pbar-wrap{height:5px;background:#e2e8f0;border-radius:3px;margin-bottom:1rem}
+.pbar-fill{height:100%;background:#2563eb;border-radius:3px;transition:width .3s}
+.slide{display:none}.slide.active{display:block}
+.slide h2{font-size:calc(var(--base)*1.22);color:#1e3a5f;margin-bottom:.7rem;border-bottom:2px solid #2563eb;padding-bottom:.3rem}
+.slide h3{font-size:calc(var(--base)*1.05);color:#1e3a5f;margin:.9rem 0 .4rem}
+.slide p,.slide li{line-height:1.65;margin-bottom:.45rem}
+.slide ul,.slide ol{padding-left:1.4rem;margin-bottom:.5rem}
+.slide ul li,.slide ol li{margin-bottom:.3rem}
+.tag{display:inline-block;font-size:calc(var(--base)*.72);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.13rem .55rem;border-radius:4px;margin-bottom:.6rem}
+.tag.module{background:#dbeafe;color:#1e40af}
+.tag.topic{background:#f0fdf4;color:#166534}
+.tag.exercise{background:#fef9c3;color:#854d0e}
+.tag.practice{background:#fce7f3;color:#9d174d}
+.box{border-radius:8px;padding:.75rem 1rem;margin:.6rem 0;border-left:4px solid #94a3b8;background:#f8fafc}
+.box.def{border-color:#2563eb;background:#eff6ff}
+.box.formula{border-color:#7c3aed;background:#f5f3ff}
+.box.note{border-color:#d97706;background:#fffbeb}
+.box.warn{border-color:#dc2626;background:#fff1f2}
+.box.ex{border-color:#059669;background:#f0fdf4}
+.box>strong:first-child{display:block;margin-bottom:.3rem;color:#1e293b}
+.box strong{color:#1e293b}
+.sol-btn{margin-top:.5rem;background:#1e3a5f;color:#fff;border:none;border-radius:6px;padding:.38rem .9rem;font-size:calc(var(--base)*.83);cursor:pointer}
+.sol-btn:hover{background:#2563eb}
+.solution{display:none;margin-top:.6rem;border-top:1px dashed #cbd5e1;padding-top:.6rem}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:calc(var(--base)*.9)}
+th,td{border:1px solid #cbd5e1;padding:.35rem .6rem;text-align:left}
+th{background:#f1f5f9;font-weight:600}
+canvas{display:block;border-radius:8px;background:#f8fafc}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.2rem;padding-top:.8rem;border-top:1px solid #e2e8f0}
+.nav-row button{background:#1e3a5f;color:#fff;border:none;border-radius:7px;padding:.45rem 1.1rem;font-size:calc(var(--base)*.88);cursor:pointer}
+.nav-row button:hover{background:#2563eb}
+.nav-row button:disabled{background:#94a3b8;cursor:default}
+.slide-num{font-size:calc(var(--base)*.82);color:#64748b}
+pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:.8rem 1rem;overflow-x:auto;font-size:calc(var(--base)*.8);line-height:1.5;margin:.6rem 0}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header>
+  <div>
+    <h1>Module 27: Machine Learning Pipeline</h1>
+    <div class="meta">AST402 Statistics for AI and Machine Learning &nbsp;|&nbsp; Machine Learning in Practice &nbsp;|&nbsp; IASDS, University of Dhaka</div>
+  </div>
+  <div class="zoom-bar"><button onclick="chgZ(-1)">A-</button><button onclick="chgZ(1)">A+</button></div>
+</header>
+<div id="slides">
+  <div class="pbar-wrap"><div class="pbar-fill" id="pbar" style="width:7%"></div></div>
+
+<div class="slide active" data-slide="1">
+    <span class="tag module">Module 27</span>
+    <h2>The Machine Learning Pipeline</h2>
+    <p>Earlier modules studied individual methods. In practice a method is one step in a longer chain: framing the problem, preparing the data, building features, selecting and tuning a model, evaluating it honestly, and keeping it working after deployment. Most failures in applied work come from errors in the chain rather than from the choice of model.</p>
+    <div class="box def">
+      <strong>Learning Objectives</strong>
+      <ul>
+        <li>List the stages of a machine learning pipeline and the purpose of each</li>
+        <li>Choose an evaluation metric that matches the goal of the problem</li>
+        <li>Split data into training, validation and test sets, and use time ordered splits when needed</li>
+        <li>Explain data leakage, and fit every preprocessing step on the training data only</li>
+        <li>Tune hyperparameters with cross validation, and use nested cross validation for an honest estimate</li>
+        <li>Report final performance from a test set used once</li>
+        <li>Describe what must be monitored after deployment</li>
+      </ul>
+    </div>
+  </div>
+<div class="slide" data-slide="2">
+    <span class="tag topic">Overview</span>
+    <h2>The Pipeline from Start to Finish</h2>
+    <canvas id="cv-pipe" width="700" height="190" style="width:100%;height:auto;margin:.5rem 0;"></canvas>
+    <table>
+      <tr><th>Stage</th><th>Question it answers</th></tr>
+      <tr><td>1. Frame the problem</td><td>What is predicted, for whom, and how is success measured?</td></tr>
+      <tr><td>2. Split the data</td><td>What data may be used for fitting, tuning and the final check?</td></tr>
+      <tr><td>3. Preprocess and engineer features</td><td>How are raw columns turned into model inputs?</td></tr>
+      <tr><td>4. Select and tune a model</td><td>Which method and which hyperparameters generalise best?</td></tr>
+      <tr><td>5. Evaluate once</td><td>How well will the final model perform on new data?</td></tr>
+      <tr><td>6. Deploy and monitor</td><td>Does performance hold as the world changes?</td></tr>
+    </table>
+  </div>
+<div class="slide" data-slide="3">
+    <span class="tag topic">Stage 1</span>
+    <h2>Framing the Problem</h2>
+    <p>Every project starts by turning a real question into a prediction task. We follow one example through the module.</p>
+    <div class="box def">
+      <strong>Example: will a patient be readmitted to hospital within 30 days of discharge?</strong>
+      A hospital wants to identify high risk patients before they leave, so that nurses can arrange extra follow up for them.
+    </div>
+    <table>
+      <tr><th>Question to settle</th><th>Answer for the example</th></tr>
+      <tr><td>What is predicted?</td><td>Readmitted within 30 days: yes or no (classification)</td></tr>
+      <tr><td>For whom?</td><td>Every patient at the time of discharge</td></tr>
+      <tr><td>What data is available at that moment?</td><td>Age, diagnosis, length of stay, previous admissions, test results</td></tr>
+      <tr><td>How is success measured?</td><td>Recall and precision for the readmitted class</td></tr>
+    </table>
+    <div class="box warn">
+      <strong>Why not accuracy?</strong>
+      If $12\%$ of patients are readmitted, a model that predicts nobody will return is $88\%$ accurate and finds no one who needs help. Judge the model by how many readmitted patients it catches (recall) and how many of its alerts are correct (precision).
+    </div>
+  </div>
+
+<div class="slide" data-slide="4">
+    <span class="tag topic">Stage 2</span>
+    <h2>Splitting the Data</h2>
+    <div class="box def">
+      <strong>Three roles for data</strong>
+      <ul>
+        <li><strong>Training set.</strong> Used to estimate the model parameters.</li>
+        <li><strong>Validation set</strong> (or cross validation folds). Used to compare models and choose hyperparameters.</li>
+        <li><strong>Test set.</strong> Used once, at the end, to estimate performance on new data.</li>
+      </ul>
+    </div>
+    <p>A common split is $60\%$ training, $20\%$ validation and $20\%$ test. With limited data, cross validation replaces the fixed validation set, and the test set is held out before any other work begins.</p>
+    <h3>Which kind of split?</h3>
+    <table>
+      <tr><th>Data</th><th>Split</th><th>Reason</th></tr>
+      <tr><td>Independent observations</td><td>Random</td><td>Each row is exchangeable with every other</td></tr>
+      <tr><td>Imbalanced classes</td><td>Stratified random</td><td>Keeps the class proportions equal in every part</td></tr>
+      <tr><td>Time series</td><td>Chronological, expanding window</td><td>The model must never train on the future</td></tr>
+      <tr><td>Repeated measures on the same patient or customer</td><td>Grouped by subject</td><td>Rows from one subject must not appear on both sides</td></tr>
+    </table>
+    <div class="box warn">
+      <strong>The test set is used once</strong>
+      Each time the test score influences a decision, the test set becomes a validation set and its score becomes optimistic. If twenty models are compared on the test set and the best is reported, that score is biased upward by the selection.
+    </div>
+  </div>
+<div class="slide" data-slide="5">
+    <span class="tag topic">Stage 3</span>
+    <h2>Preprocessing Without Leakage</h2>
+    <div class="box def">
+      <strong>Data leakage</strong>
+      Leakage occurs when information from outside the training data, from the validation or test rows or from the future, influences the fitted model. The evaluation then looks better than the performance the model will achieve on genuinely new data.
+    </div>
+    <p>The most common source is preprocessing. Any step that learns a quantity from the data must learn it from the training rows only, and then apply the stored value unchanged to the other rows.</p>
+    <table>
+      <tr><th>Step</th><th>Learned from training data</th><th>Applied to validation and test data</th></tr>
+      <tr><td>Standardising</td><td>Mean $\bar x$ and standard deviation $s$</td><td>$(x-\bar x)/s$ using those values</td></tr>
+      <tr><td>Imputing missing values</td><td>Mean, median or model</td><td>Fill with the training value</td></tr>
+      <tr><td>Encoding categories</td><td>The list of categories</td><td>Map using that list; unseen category gets a fallback</td></tr>
+      <tr><td>PCA</td><td>Loadings $\boldsymbol\phi_m$</td><td>Scores $Z_m=\boldsymbol\phi_m^{\top}\mathbf x$ with those loadings</td></tr>
+      <tr><td>Feature selection</td><td>Which features survive</td><td>Keep the same features</td></tr>
+    </table>
+    <div class="box note">
+      <strong>Inside cross validation, repeat the steps in every fold</strong>
+      When cross validation is used, the preprocessing must be refitted on the training part of each fold. Standardising the full dataset first and then cross validating leaks information from every held out fold.
+    </div>
+  </div>
+<div class="slide" data-slide="6">
+    <span class="tag topic">Stage 3</span>
+    <h2>Feature Engineering and Selection</h2>
+    <p>Features are the columns the model actually sees. Good features often improve performance more than a better algorithm.</p>
+    <table>
+      <tr><th>Technique</th><th>Purpose</th></tr>
+      <tr><td>Transformations (log, square root)</td><td>Reduce skew; linearise a relationship</td></tr>
+      <tr><td>Interaction and polynomial terms</td><td>Capture effects that depend on another variable</td></tr>
+      <tr><td>Dummy variables</td><td>Represent categories numerically</td></tr>
+      <tr><td>Aggregates and ratios (spend per visit)</td><td>Encode domain knowledge</td></tr>
+      <tr><td>Subset selection</td><td>Keep only useful predictors</td></tr>
+      <tr><td>Lasso</td><td>Shrink and select together</td></tr>
+      <tr><td>PCA, PLS</td><td>Replace many correlated predictors by a few</td></tr>
+    </table>
+    <div class="box warn">
+      <strong>Beware of target leakage</strong>
+      A feature built from information that would not exist at prediction time makes the model look excellent and useless. A hospital readmission model that includes the discharge summary, written after the outcome is known, is an example. Ask of every feature: would this value be available at the moment a prediction is needed?
+    </div>
+    <div class="box note">
+      <strong>Selection belongs inside the loop</strong>
+      Choosing the predictors most correlated with $Y$ on the full data and then cross validating gives a falsely good result, especially when $p$ is large. The selection is part of the model and must be repeated inside every fold.
+    </div>
+  </div>
+<div class="slide" data-slide="7">
+    <span class="tag topic">Stage 4</span>
+    <h2>Selecting and Tuning a Model</h2>
+    <p>Models differ in their type (linear, tree, ensemble) and in their <em>hyperparameters</em>, settings not estimated from the data directly, such as the ridge penalty $\lambda$, the number of neighbours $K$, the tree depth or the number of components $M$.</p>
+    <div class="box def">
+      <strong>The tuning loop</strong>
+      <ol>
+        <li>Define a grid of candidate values for each hyperparameter.</li>
+        <li>For each candidate, estimate prediction error by cross validation on the training data.</li>
+        <li>Choose the candidate with the smallest error, or the simplest one within one standard error of it.</li>
+        <li>Refit the chosen model on the whole training set.</li>
+      </ol>
+    </div>
+    <div class="box formula">
+      <strong>One standard error rule</strong>
+      Find the minimum CV error and its standard error. Choose the simplest model whose error is no larger than minimum plus one standard error. It guards against selecting a model only because noise made it look slightly best.
+    </div>
+    <h3>Nested cross validation</h3>
+    <p>The error found while tuning is optimistic, since the same folds chose the winner. For an honest estimate, wrap the tuning in an outer loop. The outer folds are used only for assessment, and tuning is run again inside each outer training set.</p>
+    <p>For $5$ outer folds, $5$ inner folds and $10$ candidate values, the number of model fits is
+    $$5\times(10\times5+1)=\mathbf{255},$$
+    where the $+1$ is the refit of the chosen model in each outer fold. Nested validation is costly, so it is used mainly to compare tuning strategies or report a final estimate when no separate test set exists.</p>
+  </div>
+<div class="slide" data-slide="8">
+    <span class="tag topic">Stages 3 and 4</span>
+    <h2>Keeping Every Step Inside the Loop</h2>
+    <p>The safest way to avoid leakage is to treat preprocessing and the model as one procedure, and to repeat the whole procedure in every cross validation fold.</p>
+    <div class="box def">
+      <strong>What happens in each fold</strong>
+      <ol>
+        <li>Set aside the held out part of the training data.</li>
+        <li>On the remaining part, fill missing values, standardise, select features and fit the model, recording every constant that was learned.</li>
+        <li>Apply those recorded constants, unchanged, to the held out part and score the predictions.</li>
+        <li>Repeat for every fold and average the scores.</li>
+      </ol>
+    </div>
+    <table>
+      <tr><th>Data</th><th>Used to learn preprocessing and parameters?</th><th>Used to tune?</th><th>Used for final score?</th></tr>
+      <tr><td>Training rows of a fold</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Held out rows of a fold</td><td>No</td><td>Yes (scored only)</td><td>No</td></tr>
+      <tr><td>Test set</td><td>No</td><td>No</td><td>Yes, once</td></tr>
+    </table>
+    <div class="box note">
+      <strong>After tuning</strong>
+      Once the best settings are chosen, the whole procedure is run one last time on the full training set, and the resulting model is scored on the test set a single time.
+    </div>
+    <div class="box warn">
+      <strong>Record how the result was produced</strong>
+      Keep the random seed, the version of the data and the settings used. A result that cannot be reproduced cannot be trusted.
+    </div>
+  </div>
+
+<div class="slide" data-slide="9">
+    <span class="tag topic">Stage 5</span>
+    <h2>Final Evaluation and Reporting</h2>
+    <p>With the model chosen and refitted, score it on the untouched test set once. Report more than a single number.</p>
+    <ul>
+      <li><strong>The metric chosen in advance</strong>, with an interval. A bootstrap of the test predictions gives a standard error or confidence interval, which shows how much the figure would change with a different test sample.</li>
+      <li><strong>A baseline.</strong> Compare with a trivial model (predict the mean, or the majority class) and with the simplest sensible model. A gain over the baseline, not the raw score, shows the value of the work.</li>
+      <li><strong>The error structure.</strong> A confusion matrix, residual plots, and performance in important subgroups. A good overall score can hide a poor one for a specific group.</li>
+      <li><strong>Calibration.</strong> If the predicted probabilities are used for decisions, check that events predicted at $30\%$ happen about $30\%$ of the time.</li>
+    </ul>
+    <div class="box warn">
+      <strong>If the test score disappoints</strong>
+      Do not tune further on the test set and report the improved score. Either accept the result, or collect new data to use as a fresh test set. Otherwise the test set has become a validation set, and there is no honest estimate left.
+    </div>
+    <div class="box note">
+      <strong>Interpretability and fairness</strong>
+      Where decisions affect people, report which inputs drive predictions (coefficients, variable importance, SHAP values) and check whether error rates differ across groups.
+    </div>
+  </div>
+<div class="slide" data-slide="10">
+    <span class="tag topic">Stage 6</span>
+    <h2>Deployment and Monitoring</h2>
+    <p>A model that scores well on a test set will not necessarily keep doing so. The world it was trained on changes.</p>
+    <table>
+      <tr><th>Problem</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td>Covariate shift</td><td>The distribution of the inputs $X$ changes</td><td>A credit model trained before a recession is applied to a new customer mix</td></tr>
+      <tr><td>Concept drift</td><td>The relationship between $X$ and $Y$ changes</td><td>Spammers change tactics, so old words no longer signal spam</td></tr>
+      <tr><td>Data quality failure</td><td>A feed breaks or a unit changes</td><td>Income suddenly reported in thousands rather than taka</td></tr>
+      <tr><td>Feedback loops</td><td>The model alters the data it later learns from</td><td>Only approved applicants ever show whether they repay</td></tr>
+    </table>
+    <h3>What to monitor</h3>
+    <ul>
+      <li>The <strong>input distributions</strong>, compared with the training data (means, missing rates, category frequencies).</li>
+      <li>The <strong>prediction distribution</strong>, which can change before outcomes are known.</li>
+      <li>The <strong>performance metric</strong>, as soon as true outcomes arrive, which may be delayed by weeks or months.</li>
+    </ul>
+    <div class="box def">
+      <strong>A retraining plan</strong>
+      Decide in advance the thresholds that trigger a review, how new data will be collected and validated, and who is responsible. Retrained models must pass through the same evaluation, with a fresh test set, before replacing the current one.
+    </div>
+  </div>
+<div class="nav-row">
+    <button onclick="chgSlide(-1)" id="btn-prev" disabled>&#8592; Previous</button>
+    <span class="slide-num" id="slide-num">Slide 1 of 10</span>
+    <button onclick="chgSlide(1)" id="btn-next">Next &#8594;</button>
+  </div>
+</div>
+</div>
+<script>
+var SK='aiml-m27-pipeline-v1',ts=10;
+var cs=parseInt(localStorage.getItem(SK)||'1');
+function showSlide(n){
+  document.querySelectorAll('.slide').forEach(function(s){s.classList.remove('active')});
+  document.querySelector('[data-slide="'+n+'"]').classList.add('active');
+  document.getElementById('pbar').style.width=(n/ts*100)+'%';
+  document.getElementById('slide-num').textContent='Slide '+n+' of '+ts;
+  document.getElementById('btn-prev').disabled=(n===1);
+  document.getElementById('btn-next').disabled=(n===ts);
+  localStorage.setItem(SK,n);cs=n;
+  if(n===2) setTimeout(drawPipe,80);
+  if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise();
+}
+function chgSlide(d){showSlide(Math.min(Math.max(cs+d,1),ts))}
+function togSol(id){var el=document.getElementById(id);el.style.display=(el.style.display==='block'?'none':'block')}
+function chgZ(d){var c=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--base'));document.documentElement.style.setProperty('--base',(c+d)+'px')}
+function drawPipe(){
+  var cv=document.getElementById('cv-pipe');if(!cv)return;
+  var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  var names=['Frame','Split','Preprocess','Select\n& tune','Evaluate\nonce','Deploy\n& monitor'];
+  var cols=['#2563eb','#2563eb','#7c3aed','#7c3aed','#059669','#d97706'];
+  var bw=92,bh=64,gap=26,x0=(W-(6*bw+5*gap))/2,y=48;
+  for(var i=0;i<6;i++){
+    var x=x0+i*(bw+gap);
+    ctx.fillStyle=cols[i];ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,bw,bh,10):ctx.rect(x,y,bw,bh);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    var ls=names[i].split('\n');
+    ls.forEach(function(t,k){ctx.fillText(t,x+bw/2,y+bh/2+(k-(ls.length-1)/2)*16)});
+    if(i<5){ctx.strokeStyle='#64748b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+bw+3,y+bh/2);ctx.lineTo(x+bw+gap-5,y+bh/2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+bw+gap-5,y+bh/2-5);ctx.lineTo(x+bw+gap-1,y+bh/2);ctx.lineTo(x+bw+gap-5,y+bh/2+5);ctx.fillStyle='#64748b';ctx.fill();}
+    ctx.fillStyle='#64748b';ctx.font='bold 11px sans-serif';ctx.fillText(String(i+1),x+bw/2,y-12);
+  }
+  var xa=x0+2*(bw+gap),xb=x0+3*(bw+gap)+bw;
+  ctx.strokeStyle='#7c3aed';ctx.setLineDash([5,4]);ctx.lineWidth=1.6;ctx.strokeRect(xa-6,y+bh+14,xb-xa+12,28);ctx.setLineDash([]);
+  ctx.fillStyle='#7c3aed';ctx.font='bold 11px sans-serif';ctx.fillText('refit inside every cross validation fold',(xa+xb)/2,y+bh+28);
+  var xt=x0+4*(bw+gap);
+  ctx.strokeStyle='#059669';ctx.setLineDash([5,4]);ctx.strokeRect(xt-6,y+bh+14,bw+12,28);ctx.setLineDash([]);
+  ctx.fillStyle='#059669';ctx.fillText('test set, once',xt+bw/2,y+bh+28);
+  ctx.textBaseline='alphabetic';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')chgSlide(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')chgSlide(-1);
+});
+showSlide(cs);
+</script>
+</body>
+</html>
